@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Task: {{ task.title }}</h2>
+<form method="post" action="/tasks/{{ task.task_id }}/edit" class="stack-form">
+  <label>Title* <input name="title" value="{{ task.title }}" required /></label>
+  <label>Description <textarea name="description">{{ task.description or '' }}</textarea></label>
+  <label>Category <input name="category" value="{{ task.category }}" /></label>
+  <label>Priority
+    <select name="priority">{% for p in ['Low','Med','High'] %}<option {% if task.priority==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  </label>
+  <label>Recurrence Type
+    <select name="recurrence_type">{% for r in ['none','weekly','monthly','quarterly','custom'] %}<option value="{{ r }}" {% if task.recurrence_type==r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+  </label>
+  <label>Recurrence Rule <input name="recurrence_rule" value="{{ task.recurrence_rule or '' }}" /></label>
+  <label>Status
+    <select name="status">{% for s in ['NotStarted','InProgress','Blocked','Done'] %}<option {% if task.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  </label>
+  <label>Default Links <textarea name="default_links">{{ task.default_links or '' }}</textarea></label>
+  <button type="submit">Save Task</button>
+</form>
+
+<form method="post" action="/tasks/{{ task.task_id }}/delete" onsubmit="return confirm('Delete this task?')">
+  <button class="danger" type="submit">Delete Task</button>
+</form>
+
+<h3>Default Links</h3>
+<ul>{% for link in links %}<li><a href="{{ link }}">{{ link }}</a></li>{% else %}<li>No default links.</li>{% endfor %}</ul>
+
+<h3>Runs</h3>
+<ul>
+  {% for run in runs %}
+    <li><a href="/runs/{{ run.run_id }}">{{ run.period_start }} to {{ run.period_end }}</a> — due {{ run.due_date_for_period }} {% if run.completed_at %}(Done){% endif %}</li>
+  {% else %}
+    <li>No runs yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

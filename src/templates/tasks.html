@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Tasks</h2>
+<form method="get" class="inline-form">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="status">
+    <option value="">All status</option>
+    {% for s in ["NotStarted","InProgress","Blocked","Done"] %}<option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+
+<table>
+  <tr><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Recurrence</th></tr>
+  {% for task in tasks %}
+  <tr>
+    <td><a href="/tasks/{{ task.task_id }}">{{ task.title }}</a></td>
+    <td>{{ task.category }}</td>
+    <td>{{ task.priority }}</td>
+    <td>{{ task.status }}</td>
+    <td>{{ task.recurrence_type }} {{ task.recurrence_rule or '' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>Create Task</h3>
+<form method="post" action="/tasks" class="stack-form">
+  <label>Title* <input name="title" required /></label>
+  <label>Description <textarea name="description"></textarea></label>
+  <label>Category <input name="category" value="Admin" /></label>
+  <label>Priority
+    <select name="priority"><option>Low</option><option selected>Med</option><option>High</option></select>
+  </label>
+  <label>Recurrence Type
+    <select name="recurrence_type">
+      <option value="none">none</option><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="quarterly">quarterly</option><option value="custom">custom</option>
+    </select>
+  </label>
+  <label>Recurrence Rule <input name="recurrence_rule" placeholder="BYMONTHDAY=5" /></label>
+  <label>Status
+    <select name="status"><option>NotStarted</option><option>InProgress</option><option>Blocked</option><option>Done</option></select>
+  </label>
+  <label>Default Links (one URL per line) <textarea name="default_links"></textarea></label>
+  <button type="submit">Create</button>
+</form>
+{% endblock %}

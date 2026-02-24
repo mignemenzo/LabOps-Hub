@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Monthly Pack Export</h2>
+<form method="post" action="/exports/monthly" class="inline-form">
+  <input type="month" name="month" required />
+  <button type="submit">Generate Monthly Pack</button>
+</form>
+{% if message %}<p>{{ message }}</p>{% endif %}
+{% endblock %}

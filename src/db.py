@@ -1,0 +1,31 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+DB_PATH = DATA_DIR / "labops_hub.db"
+
+DATABASE_URL = f"sqlite:///{DB_PATH}"
+
+engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+
+def init_data_dirs() -> None:
+    """Create required runtime directories under /data."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    (DATA_DIR / "evidence").mkdir(parents=True, exist_ok=True)
+    (DATA_DIR / "exports").mkdir(parents=True, exist_ok=True)
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
