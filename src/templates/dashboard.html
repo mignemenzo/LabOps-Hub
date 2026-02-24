@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="cards">
+  <div class="card"><h3>Due Soon (14 days)</h3><p>{{ due_soon_count }}</p></div>
+  <div class="card"><h3>Overdue</h3><p>{{ overdue_count }}</p></div>
+  <div class="card"><h3>Done</h3><p>{{ done_count }}</p></div>
+</section>
+
+<section>
+  <h2>Due Soon</h2>
+  <ul>
+    {% for run in due_soon %}
+      <li><a href="/runs/{{ run.run_id }}">{{ run.task.title }}</a> (due {{ run.due_date_for_period }})</li>
+    {% else %}
+      <li>No upcoming due runs.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>Overdue</h2>
+  <ul>
+    {% for run in overdue %}
+      <li><a href="/runs/{{ run.run_id }}">{{ run.task.title }}</a> (due {{ run.due_date_for_period }})</li>
+    {% else %}
+      <li>No overdue runs.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

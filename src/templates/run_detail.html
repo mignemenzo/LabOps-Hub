@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Run Detail: {{ run.task.title }}</h2>
+<p>Period: {{ run.period_start }} to {{ run.period_end }}</p>
+<p>Due: {{ run.due_date_for_period }}</p>
+<p>Status: {{ run.task.status }} | Completed: {{ run.completed_at or 'No' }}</p>
+
+<h3>Update Status</h3>
+<form method="post" action="/runs/{{ run.run_id }}/status" class="stack-form">
+  <label>Status
+    <select name="status">
+      {% for s in ['NotStarted','InProgress','Blocked','Done'] %}<option {% if run.task.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Outcome
+    <select name="outcome">
+      {% for o in ['pass','fail','na'] %}<option value="{{ o }}" {% if run.outcome==o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Notes <textarea name="notes">{{ run.notes or '' }}</textarea></label>
+  <button type="submit">Save Run Status</button>
+</form>
+
+<h3>Default Links</h3>
+<ul>{% for link in default_links %}<li><a href="{{ link }}">{{ link }}</a></li>{% else %}<li>No default links.</li>{% endfor %}</ul>
+
+<h3>Evidence</h3>
+<ul>
+  {% for ev in run.evidence_items %}
+  <li>{{ ev.type }} - {% if ev.type == 'link' %}<a href="{{ ev.path_or_url }}">{{ ev.label or ev.path_or_url }}</a>{% else %}{{ ev.label }} ({{ ev.path_or_url }}){% endif %}</li>
+  {% else %}
+  <li>No evidence yet.</li>
+  {% endfor %}
+</ul>
+
+<form method="post" action="/runs/{{ run.run_id }}/evidence/link" class="inline-form">
+  <input name="label" placeholder="Label" />
+  <input name="url" placeholder="https://..." required />
+  <button type="submit">Add Evidence Link</button>
+</form>
+
+<form method="post" action="/runs/{{ run.run_id }}/evidence/file" enctype="multipart/form-data" class="inline-form">
+  <input name="label" placeholder="Label" />
+  <input name="file" type="file" required />
+  <button type="submit">Upload Evidence File</button>
+</form>
+{% endblock %}
